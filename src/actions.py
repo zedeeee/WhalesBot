@@ -261,9 +261,3 @@ def action_warm_up_motors():  # _WM
     wait(0.5)
     mc.pid_move_distance(350, -70, 10)
     set_motor_time(C, 30, 0.25)
-
-def empty_task_placeholder(task_id): # _525fe69c89e6b094e6b3b5e79a84e4bbbbe58aa1e7a88be5ba8f
-    """
-    一个空的占位符任务函数。
-    """
-    pass
