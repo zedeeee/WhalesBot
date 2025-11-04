@@ -48,8 +48,8 @@ def run_acceleration_test():
 
         # 在屏幕上显示结果
         # 使用 int() 来取整以便显示
-        show(3, "Pos: " + str(int(current_pos)))
-        show(4, "Spd: " + str(int(motor_speed)))
+        show(3, "Pos: %d", int(current_pos))
+        show(4, "Spd: %d", int(motor_speed))
 
         # 增加延迟，使人类可以观察到变化
         wait(0.05)
@@ -58,7 +58,7 @@ def run_acceleration_test():
         current_pos += 1
 
     # 测试结束，显示最终状态并等待
-    show(3, "Pos: " + str(int(target_distance)))
-    show(4, "Spd: " + str(int(min_speed)))
+    show(3, "Pos: %d", int(target_distance))
+    show(4, "Spd: %d", int(min_speed))
     show(6, "   Test Done!   ")
     wait(3)

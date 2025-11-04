@@ -40,8 +40,13 @@ def execute_selected_test(test_id):
     当回车键被按下时，执行当前选定的测试。
     """
     if (button_pressed(key_enter)):
-        # 运行测试前清屏
-        clear_screen()
+        # 运行测试前“清屏”
+        show(1, "")
+        show(2, "")
+        show(3, "")
+        show(4, "")
+        show(5, "")
+        show(6, "")
 
         if test_id == 1:
             show(1, " Running Test:")
@@ -54,7 +59,12 @@ def execute_selected_test(test_id):
             wait(0.05)
 
         # 测试结束后，恢复主选择界面
-        clear_screen()
+        show(1, "")
+        show(2, "")
+        show(3, "")
+        show(4, "")
+        show(5, "")
+        show(6, "")
         show(1, "      Select Test")
 
 # =============================================================================
