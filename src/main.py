@@ -11,63 +11,82 @@
 from whalesbot import *
 from src import tasks
 
-# 全局状态变量，用于存储当前选择的任务ID
-selected_task_id = 1  # var_e4bbbbe58aa1e7bc96e58fb7
-
-def handle_task_selection():  # _RWXZ
+def handle_task_selection(current_task_id):  # _RWXZ
     """
     处理左右按键输入，用于选择任务。
+    通过返回值更新任务ID，以避免使用任何形式的共享状态。
     """
-    global selected_task_id
-    if ((selected_task_id > 1) and button_pressed(key_left)):
-        selected_task_id -= 1
+    new_task_id = current_task_id
+    if ((new_task_id > 1) and button_pressed(key_left)):
+        new_task_id -= 1
         wait(0.2) # 增加延迟防止按键过快
-    if ((selected_task_id < 10) and button_pressed(key_right)):
-        selected_task_id += 1
+    if ((new_task_id < 10) and button_pressed(key_right)):
+        new_task_id += 1
         wait(0.2) # 增加延迟防止按键过快
+    return new_task_id
 
-def update_display():  # _PMXS
+def update_display(task_id):  # _PMXS
     """
     在屏幕上更新并显示当前选择的任务名称。
     """
-    task_map = {
-        1: "         RW1",
-        2: "         RW2",
-        3: "         RW3",
-        4: "         RW4",
-        5: "         RW5",
-        6: "         RW6",
-        7: "         RW7",
-        8: "         RW8",
-        9: "         RW9",
-        10: "        HBJC" # 环境检测
-    }
-    display_text = task_map.get(selected_task_id, "     Unknown")
+    display_text = "     Unknown"
+    if task_id == 1:
+        display_text = "         RW1"
+    elif task_id == 2:
+        display_text = "         RW2"
+    elif task_id == 3:
+        display_text = "         RW3"
+    elif task_id == 4:
+        display_text = "         RW4"
+    elif task_id == 5:
+        display_text = "         RW5"
+    elif task_id == 6:
+        display_text = "         RW6"
+    elif task_id == 7:
+        display_text = "         RW7"
+    elif task_id == 8:
+        display_text = "         RW8"
+    elif task_id == 9:
+        display_text = "         RW9"
+    elif task_id == 10:
+        display_text = "        HBJC" # 环境检测
+
     show(4, display_text)
     wait(0.1)
 
-def execute_selected_task():  # _ZXRW
+def execute_selected_task(task_id):  # _ZXRW
     """
     当回车键被按下时，执行当前选定的任务。
     """
-    task_map = {
-        1: tasks.run_task_1,
-        2: tasks.run_task_2,
-        3: tasks.run_task_3,
-        4: tasks.run_task_4,
-        5: tasks.run_task_5,
-        6: tasks.run_task_6,
-        7: tasks.run_task_7,
-        8: tasks.run_task_8,
-        9: tasks.run_task_9,
-    }
-
     if (button_pressed(key_enter)):
-        task_func = task_map.get(selected_task_id)
-        if task_func:
-            show(4, f"   Running RW{selected_task_id}...")
-            task_func()
-        elif (selected_task_id == 10):
+        if task_id == 1:
+            show(4, "   Running RW1...")
+            tasks.run_task_1()
+        elif task_id == 2:
+            show(4, "   Running RW2...")
+            tasks.run_task_2()
+        elif task_id == 3:
+            show(4, "   Running RW3...")
+            tasks.run_task_3()
+        elif task_id == 4:
+            show(4, "   Running RW4...")
+            tasks.run_task_4()
+        elif task_id == 5:
+            show(4, "   Running RW5...")
+            tasks.run_task_5()
+        elif task_id == 6:
+            show(4, "   Running RW6...")
+            tasks.run_task_6()
+        elif task_id == 7:
+            show(4, "   Running RW7...")
+            tasks.run_task_7()
+        elif task_id == 8:
+            show(4, "   Running RW8...")
+            tasks.run_task_8()
+        elif task_id == 9:
+            show(4, "   Running RW9...")
+            tasks.run_task_9()
+        elif (task_id == 10):
             show(4, "   Running HBJC...")
             patrol_ambient_detection() # 环境检测
             wait(2)
@@ -79,21 +98,20 @@ def execute_selected_task():  # _ZXRW
         # 任务结束后重新显示选择界面
         show(1, "      Select Task")
 
+# =============================================================================
+# Script Execution Starts Here
+# =============================================================================
 
-def main():
-    """
-    主函数
-    """
-    # 初始化机器人硬件和传感器
-    patrol_single_initialization(A, 100, B, -100, P1, P2, P3, P4, P5)
-    show(1, "      Select Task")
-    wait(0.1)
+# 初始化机器人硬件和传感器
+patrol_single_initialization(A, 100, B, -100, P1, P2, P3, P4, P5)
+show(1, "      Select Task")
+wait(0.1)
 
-    # 主循环
-    while True:
-        handle_task_selection()
-        update_display()
-        execute_selected_task()
+# 初始化任务ID
+selected_task_id = 1  # var_e4bbbbe58aa1e7bc96e58fb7
 
-if __name__ == '__main__':
-    main()
+# 主循环
+while True:
+    selected_task_id = handle_task_selection(selected_task_id)
+    update_display(selected_task_id)
+    execute_selected_task(selected_task_id)

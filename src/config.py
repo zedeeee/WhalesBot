@@ -7,7 +7,7 @@
 本文件存储了机器人的所有配置、校准和PID参数。
 """
 
-import math
+PI = 3.14159
 
 # PID Gains
 # 用于电机同步的比例增益
@@ -37,7 +37,7 @@ wheelbase_mm = 170  # var_e8bdaee8b79d
 
 # Calculated Conversion Factor for Turning (计算得出的转弯转换因子)
 # 这个值基于轮距计算得出
-ticks_per_degree = (ticks_per_cm_motor * ((wheelbase_mm * math.pi) / 360))  # var_e8bdace5bcaf31e5baa6e7bc96e7a081e580bc
+ticks_per_degree = (ticks_per_cm_motor * ((wheelbase_mm * PI) / 360))  # var_e8bdace5bcaf31e5baa6e7bc96e7a081e580bc
 
 # Compensation Factors (补偿因子)
 # 用于补偿轮子打滑的因子
