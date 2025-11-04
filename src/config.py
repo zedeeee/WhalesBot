@@ -37,7 +37,7 @@ wheelbase_mm = 170  # var_e8bdaee8b79d
 
 # Calculated Conversion Factor for Turning (计算得出的转弯转换因子)
 # 这个值基于轮距计算得出
-ticks_per_degree = (ticks_per_cm_motor * ((wheelbase_mm * PI) / 360))  # var_e8bdace5bcaf31e5baa6e7bc96e7a081e580bc
+ticks_per_degree = 6.6017  # 预计算值, 原始公式: (ticks_per_cm_motor * ((wheelbase_mm * PI) / 360))
 
 # Compensation Factors (补偿因子)
 # 用于补偿轮子打滑的因子

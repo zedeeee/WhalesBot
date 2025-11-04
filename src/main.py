@@ -29,29 +29,29 @@ def update_display(task_id):  # _PMXS
     """
     在屏幕上更新并显示当前选择的任务名称。
     """
-    display_text = "     Unknown"
     if task_id == 1:
-        display_text = "         RW1"
+        show(4, "         RW1")
     elif task_id == 2:
-        display_text = "         RW2"
+        show(4, "         RW2")
     elif task_id == 3:
-        display_text = "         RW3"
+        show(4, "         RW3")
     elif task_id == 4:
-        display_text = "         RW4"
+        show(4, "         RW4")
     elif task_id == 5:
-        display_text = "         RW5"
+        show(4, "         RW5")
     elif task_id == 6:
-        display_text = "         RW6"
+        show(4, "         RW6")
     elif task_id == 7:
-        display_text = "         RW7"
+        show(4, "         RW7")
     elif task_id == 8:
-        display_text = "         RW8"
+        show(4, "         RW8")
     elif task_id == 9:
-        display_text = "         RW9"
+        show(4, "         RW9")
     elif task_id == 10:
-        display_text = "        HBJC" # 环境检测
+        show(4, "        HBJC")  # 环境检测
+    else:
+        show(4, "     Unknown")
 
-    show(4, display_text)
     wait(0.1)
 
 def execute_selected_task(task_id):  # _ZXRW

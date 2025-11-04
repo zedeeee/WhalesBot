@@ -21,11 +21,24 @@ def get_module_content(filepath):
         lines = f.readlines()
 
     filtered_lines = []
+    in_docstring = False
     for line in lines:
+        stripped_line = line.strip()
+
+        # 状态机：检测并跳过文档字符串
+        # 注意: 这个简单的状态机只处理以 \"\"\" 开头和结尾的文档字符串
+        if stripped_line.count('"""') == 1:
+            in_docstring = not in_docstring
+            continue
+        if stripped_line.startswith('"""') and stripped_line.endswith('"""'):
+            continue
+        if in_docstring:
+            continue
+
         # 过滤掉 "from src import ..." 和 "import math" 这样的行
         if 'from src import' not in line and 'import math' not in line:
             # 移除模块调用前缀
-            processed_line = line.replace('mc.', '').replace('actions.', '').replace('tasks.', '')
+            processed_line = line.replace('mc.', '').replace('actions.', '').replace('tasks.', '').replace('config.', '')
             filtered_lines.append(processed_line)
 
     return "".join(filtered_lines)
