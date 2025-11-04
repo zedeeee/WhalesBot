@@ -62,8 +62,10 @@ def main():
         final_code.append(f"\\n# ===================== End of {filename} =======================\\n\\n")
 
     # 将合并后的代码写入输出文件
+    # 纠正：使用 .replace() 来确保写入的是真正的换行符
+    output_content = "".join(final_code).replace('\\n', '\n')
     with open(OUTPUT_FILE, 'w', encoding='gb2312') as f:
-        f.write("".join(final_code))
+        f.write(output_content)
 
     print(f"\\n构建成功！已生成 {OUTPUT_FILE}")
 
