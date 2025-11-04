@@ -13,20 +13,33 @@ def _fabs(n):
 
 def run_acceleration_test():
     """
-    在屏幕上可视化梯形加减速曲线，用于验证算法。
+    在硬件上运行梯形加减速曲线测试，验证电机驱动。
     """
-    # --- 模拟参数 ---
-    target_distance = 100.0  # 模拟的总距离 (使用浮点数以提高精度)
-    max_speed = 80.0         # 模拟的最大速度
-    min_speed = 20.0         # 模拟的最小启动/停止速度
+    # --- 测试参数 (可在此处修改) ---
+    TICKS_PER_CM = 4.45      # 从 src/config.py 获取的转换因子
+    target_distance_cm = 150.0  # <<< 在这里修改目标距离 (厘米)
+    max_speed = 80.0            # 最大速度
+    min_speed = 20.0            # 最小启动/停止速度
+    # =========================================================================
+
+    # --- 参数计算 (模仿 src/motion_control.py 的写法) ---
+    target_encoder_ticks = (target_distance_cm * TICKS_PER_CM)
 
     # --- 梯形加减速参数 ---
-    acceleration_distance = target_distance * 0.4  # 40% 的路程用于加速
-    deceleration_start = target_distance * 0.6   # 60% 的路程开始减速
+    # 直接使用硬编码的比例，以避免之前遇到的编译器类型推断问题
+    acceleration_distance = target_encoder_ticks * 0.4  # 加速段占前 40%
+    deceleration_start = target_encoder_ticks * 0.6   # 从 60% 的位置开始减速
 
-    # --- 模拟循环 ---
-    current_pos = 0.0
-    while current_pos <= target_distance:
+    # --- 电机初始化 ---
+    reset_motor_encoder(A)
+    reset_motor_encoder(B)
+    reverse_motor(B)
+    wait(0.1) # 等待硬件响应
+
+    # --- 硬件驱动循环 (模仿 src/motion_control.py 的写法) ---
+    while (target_encoder_ticks > _fabs(int(motor_encoder(A)))):
+        # 从编码器读取当前位置
+        current_pos = _fabs(int(motor_encoder(A)))
         motor_speed = 0.0
 
         # 加速阶段
@@ -38,7 +51,7 @@ def run_acceleration_test():
         # 减速阶段
         else:
             # 避免除以零的边界情况
-            decel_path = target_distance - deceleration_start
+            decel_path = target_encoder_ticks - deceleration_start
             if decel_path > 0:
                 motor_speed = max_speed - ((max_speed - min_speed) * ((current_pos - deceleration_start) / decel_path))
 
@@ -47,18 +60,51 @@ def run_acceleration_test():
             motor_speed = min_speed
 
         # 在屏幕上显示结果
-        # 使用 int() 来取整以便显示
         show(3, "Pos: %d", int(current_pos))
         show(4, "Spd: %d", int(motor_speed))
+        # 显示所有编码器值用于调试
+        show(5, "A:%d B:%d", int(motor_encoder(A)), int(motor_encoder(B)))
+        show(6, "C:%d D:%d", int(motor_encoder(C)), int(motor_encoder(D)))
 
-        # 增加延迟，使人类可以观察到变化
-        wait(0.05)
+        # *** 驱动电机 ***
+        set_motor(A, motor_speed)
+        set_motor(B, motor_speed)
 
-        # 更新模拟位置
-        current_pos += 1
+        # 循环延迟
+        wait(0.01)
 
-    # 测试结束，显示最终状态并等待
-    show(3, "Pos: %d", int(target_distance))
+    # --- 测试结束，清理 ---
+    stop_move()
+    reverse_motor(B) # 恢复电机方向
+
+    # 显示最终状态并等待
+    show(3, "Pos: %d", int(target_encoder_ticks))
     show(4, "Spd: %d", int(min_speed))
+    show(5, "") # 清理调试信息
     show(6, "   Test Done!   ")
     wait(3)
+
+def run_encoder_display_test():
+    """
+    实时显示所有四个电机编码器的值，直到用户按下Enter键退出。
+    """
+    show(1, " Encoder Watcher")
+    show(3, " Press ENTER")
+    show(4, "   to exit.")
+
+    # 循环显示，直到Enter键被按下
+    while not button_pressed(key_enter):
+        show(5, "A:%d B:%d", int(motor_encoder(A)), int(motor_encoder(B)))
+        show(6, "C:%d D:%d", int(motor_encoder(C)), int(motor_encoder(D)))
+        wait(0.05)
+
+    # 清理屏幕
+    show(1, "")
+    show(3, "")
+    show(4, "")
+    show(5, "")
+    show(6, "")
+
+    # 等待按键释放，防止重复触发
+    while button_pressed(key_enter):
+        wait(0.05)
