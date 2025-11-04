@@ -111,3 +111,6 @@ dmypy.json
 # VSCode
 .vscode/
 .history/
+
+# Generated file for the robot
+*.wmpy
