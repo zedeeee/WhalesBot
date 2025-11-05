@@ -77,6 +77,9 @@ def run_acceleration_test():
     stop_move()
     reverse_motor(B) # 恢复电机方向
 
+    # 在清理屏幕前增加延时，方便观察最终的编码器值
+    wait(2)
+
     # 显示最终状态并等待
     show(3, "Pos: %d", int(target_encoder_ticks))
     show(4, "Spd: %d", int(min_speed))
@@ -91,6 +94,10 @@ def run_encoder_display_test():
     show(1, " Encoder Watcher")
     show(3, " Press ENTER")
     show(4, "   to exit.")
+
+    # 等待按键释放，防止进入测试的按键立即触发退出
+    while(button_pressed(key_enter)):
+        wait(0.05)
 
     # 循环显示，直到Enter键被按下
     while not button_pressed(key_enter):
