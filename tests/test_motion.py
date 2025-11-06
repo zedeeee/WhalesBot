@@ -127,3 +127,78 @@ def run_encoder_display_test():
     # 等待按键释放，防止重复触发
     while button_pressed(key_enter):
         wait(0.05)
+
+def run_scurve_test():
+    """
+    运行S型曲线加减速测试，实现更平滑的电机启停。
+    """
+    # --- S-Curve 测试参数 ---
+    TICKS_PER_CM = 46.7
+    PI = 3.14159
+    target_distance_cm = 150.0
+    max_speed = 100.0
+    min_speed = 20.0
+    # =========================================================================
+
+    target_encoder_ticks = (target_distance_cm * TICKS_PER_CM)
+
+    # --- S型曲线参数 ---
+    # S型曲线通常将加减速段各分为“缓入”和“缓出”两部分
+    # 为简化，我们仍使用一个加速段和一个减速段，但速度曲线是S型的
+    acceleration_distance = target_encoder_ticks * 0.4  # 加速段占前 40%
+    deceleration_start = target_encoder_ticks * 0.6   # 从 60% 的位置开始减速
+
+    show(2, "S-Curve Test\\nTarget: %d cm\\nTicks: %d", int(target_distance_cm), int(target_encoder_ticks))
+    wait(3)
+
+    # --- 电机初始化 ---
+    reset_motor_encoder(A)
+    reset_motor_encoder(B)
+    reverse_motor(B)
+    wait(0.1)
+
+    # --- 硬件驱动循环 ---
+    while (target_encoder_ticks > _fabs(int(motor_encoder(A)))):
+        current_pos = _fabs(int(motor_encoder(A)))
+        motor_speed = 0.0
+
+        # 加速阶段 (S型曲线缓入)
+        if current_pos < acceleration_distance:
+            # 使用余弦函数来创建平滑的S型启动曲线
+            # 进度从 0 -> 1, 映射到 PI -> 2*PI, cos值从 -1 -> 1
+            progress = current_pos / acceleration_distance
+            speed_factor = (1.0 - math_cos(progress * PI)) / 2.0
+            motor_speed = min_speed + (max_speed - min_speed) * speed_factor
+
+        # 匀速阶段
+        elif current_pos < deceleration_start:
+            motor_speed = max_speed
+
+        # 减速阶段 (S型曲线缓出)
+        else:
+            decel_path = target_encoder_ticks - deceleration_start
+            if decel_path > 0:
+                # 进度从 0 -> 1, 映射到 0 -> PI, cos值从 1 -> -1
+                progress = (current_pos - deceleration_start) / decel_path
+                speed_factor = (1.0 + math_cos(progress * PI)) / 2.0
+                motor_speed = min_speed + (max_speed - min_speed) * speed_factor
+
+        # 确保速度不低于最低值
+        if motor_speed < min_speed:
+            motor_speed = min_speed
+        if motor_speed > max_speed:
+            motor_speed = max_speed
+
+        _update_dashboard(current_pos, motor_speed, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), False)
+
+        set_motor(A, motor_speed)
+        set_motor(B, motor_speed)
+        wait(0.01)
+
+    # --- 测试结束，清理 ---
+    stop_move()
+    reverse_motor(B)
+
+    final_pos = _fabs(int(motor_encoder(A)))
+    _update_dashboard(final_pos, 0, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), True)
+    wait(3)

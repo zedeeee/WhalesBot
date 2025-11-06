@@ -9,7 +9,7 @@ from tests import test_motion
 
 # --- 测试配置 ---
 # 随着测试用例的增加，更新此处的总数
-TOTAL_TESTS = 2
+TOTAL_TESTS = 3
 
 def handle_test_selection(current_test_id):
     """
@@ -32,6 +32,8 @@ def update_test_display(test_id):
         show(4, " Test: Accel")  # 测试1: 加减速曲线
     elif test_id == 2:
         show(4, " Test: Encoders") # 测试2: 编码器监视
+    elif test_id == 3:
+        show(4, " Test: S-Curve") # 测试3: S型曲线
     else:
         show(4, "   Unknown Test")
     wait(0.1)
@@ -55,6 +57,10 @@ def execute_selected_test(test_id):
             test_motion.run_acceleration_test()  # 执行测试函数
         elif test_id == 2:
             test_motion.run_encoder_display_test() # 执行编码器监视函数
+        elif test_id == 3:
+            show(1, " Running Test:")
+            show(2, "    S-Curve")
+            test_motion.run_scurve_test() # 执行S型曲线测试
 
         # 等待按键释放，防止重复执行
         while(button_pressed(key_enter)):
