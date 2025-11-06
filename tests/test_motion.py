@@ -161,13 +161,19 @@ def run_scurve_test():
     while (target_encoder_ticks > _fabs(int(motor_encoder(A)))):
         current_pos = _fabs(int(motor_encoder(A)))
         motor_speed = 0.0
+        progress = 0.0
+        speed_factor = 0.0
 
         # 加速阶段 (S型曲线缓入)
         if current_pos < acceleration_distance:
-            # 使用余弦函数来创建平滑的S型启动曲线
-            # 进度从 0 -> 1, 映射到 PI -> 2*PI, cos值从 -1 -> 1
+            # 核心S-Curve计算
+            # 必须将复杂的浮点数表达式拆分为多个简单步骤，以确保
+            # Python-to-C转译器(pytoc.py)能正确处理类型推断，
+            # 避免中间计算结果被意外截断为整数导致S曲线失效。
             progress = current_pos / acceleration_distance
-            speed_factor = (1.0 - math_cos(progress * PI)) / 2.0
+            radian_val = progress * PI
+            cos_val = math_cos(radian_val)
+            speed_factor = (1.0 - cos_val) / 2.0
             motor_speed = min_speed + (max_speed - min_speed) * speed_factor
 
         # 匀速阶段
@@ -178,9 +184,11 @@ def run_scurve_test():
         else:
             decel_path = target_encoder_ticks - deceleration_start
             if decel_path > 0:
-                # 进度从 0 -> 1, 映射到 0 -> PI, cos值从 1 -> -1
+                # 核心S-Curve计算 - 同样进行拆分以保证编译正确性
                 progress = (current_pos - deceleration_start) / decel_path
-                speed_factor = (1.0 + math_cos(progress * PI)) / 2.0
+                radian_val = progress * PI
+                cos_val = math_cos(radian_val)
+                speed_factor = (1.0 + cos_val) / 2.0
                 motor_speed = min_speed + (max_speed - min_speed) * speed_factor
 
         # 确保速度不低于最低值
@@ -189,11 +197,17 @@ def run_scurve_test():
         if motor_speed > max_speed:
             motor_speed = max_speed
 
-        _update_dashboard(current_pos, motor_speed, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), False)
+        # -- 诊断信息显示 --
+        # 替换 _update_dashboard 以显示关键的中间变量
+        show(3, "Pos: %d Spd: %d\\nPrg: %d S_F: %d",
+             int(current_pos),
+             int(motor_speed),
+             int(progress * 1000),
+             int(speed_factor * 1000))
 
         set_motor(A, motor_speed)
         set_motor(B, motor_speed)
-        wait(0.01)
+        wait(0.1)
 
     # --- 测试结束，清理 ---
     stop_move()
