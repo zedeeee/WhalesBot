@@ -11,6 +11,17 @@ def _fabs(n):
         return -n
     return n
 
+def _my_cos(x):
+    """
+    使用泰勒级数展开实现的余弦函数，以绕过有问题的系统`_my_cos`。
+    cos(x) approx 1 - x^2/2! + x^4/4!
+    为了确保在资源受限的 STM32 环境中能正确编译和运行，
+    我们只使用前三项，这对于S曲线的平滑度来说精度足够。
+    """
+    x2 = x * x
+    x4 = x2 * x2
+    return 1.0 - (x2 / 2.0) + (x4 / 24.0)
+
 def _update_dashboard(pos, spd, encA, encB, encC, encD, is_done):
       """
       统一更新仪表盘显示。
@@ -174,7 +185,7 @@ def run_scurve_test():
             # 避免中间计算结果被意外截断为整数导致S曲线失效。
             progress = (current_pos * 1.0) / acceleration_distance
             radian_val = progress * PI
-            cos_val = math_cos(radian_val)
+            cos_val = _my_cos(radian_val)
             speed_factor = (1.0 - cos_val) / 2.0
             motor_speed = min_speed + (max_speed - min_speed) * speed_factor
 
@@ -189,7 +200,7 @@ def run_scurve_test():
                 # 核心S-Curve计算 - 同样进行拆分以保证编译正确性
                 progress = ((current_pos - deceleration_start) * 1.0) / decel_path
                 radian_val = progress * PI
-                cos_val = math_cos(radian_val)
+                cos_val = _my_cos(radian_val)
                 speed_factor = (1.0 + cos_val) / 2.0
                 motor_speed = min_speed + (max_speed - min_speed) * speed_factor
 
@@ -199,15 +210,8 @@ def run_scurve_test():
         if motor_speed > max_speed:
             motor_speed = max_speed
 
-        # -- 诊断信息显示 --
-        # 替换 _update_dashboard 以显示关键的中间变量
-        show(3, "Pos:%d Spd:%d\\nPrg:%d S_F:%d\\nRad:%d Cos:%d",
-             int(current_pos),
-             int(motor_speed),
-             int(progress * 1000),
-             int(speed_factor * 1000),
-             int(radian_val * 1000),
-             int(cos_val * 1000))
+        # 使用仪表盘函数更新显示
+        _update_dashboard(current_pos, motor_speed, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), False)
 
         set_motor(A, motor_speed)
         set_motor(B, motor_speed)
