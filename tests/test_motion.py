@@ -136,8 +136,8 @@ def run_scurve_test():
     TICKS_PER_CM = 46.7
     PI = 3.14159
     target_distance_cm = 150.0
-    max_speed = 100.0
-    min_speed = 20.0
+    max_speed = 60.0
+    min_speed = 15.0
     # =========================================================================
 
     target_encoder_ticks = (target_distance_cm * TICKS_PER_CM)
@@ -163,6 +163,8 @@ def run_scurve_test():
         motor_speed = 0.0
         progress = 0.0
         speed_factor = 0.0
+        radian_val = 0.0
+        cos_val = 0.0
 
         # 加速阶段 (S型曲线缓入)
         if current_pos < acceleration_distance:
@@ -170,7 +172,7 @@ def run_scurve_test():
             # 必须将复杂的浮点数表达式拆分为多个简单步骤，以确保
             # Python-to-C转译器(pytoc.py)能正确处理类型推断，
             # 避免中间计算结果被意外截断为整数导致S曲线失效。
-            progress = current_pos / acceleration_distance
+            progress = (current_pos * 1.0) / acceleration_distance
             radian_val = progress * PI
             cos_val = math_cos(radian_val)
             speed_factor = (1.0 - cos_val) / 2.0
@@ -185,7 +187,7 @@ def run_scurve_test():
             decel_path = target_encoder_ticks - deceleration_start
             if decel_path > 0:
                 # 核心S-Curve计算 - 同样进行拆分以保证编译正确性
-                progress = (current_pos - deceleration_start) / decel_path
+                progress = ((current_pos - deceleration_start) * 1.0) / decel_path
                 radian_val = progress * PI
                 cos_val = math_cos(radian_val)
                 speed_factor = (1.0 + cos_val) / 2.0
@@ -199,11 +201,13 @@ def run_scurve_test():
 
         # -- 诊断信息显示 --
         # 替换 _update_dashboard 以显示关键的中间变量
-        show(3, "Pos: %d Spd: %d\\nPrg: %d S_F: %d",
+        show(3, "Pos:%d Spd:%d\\nPrg:%d S_F:%d\\nRad:%d Cos:%d",
              int(current_pos),
              int(motor_speed),
              int(progress * 1000),
-             int(speed_factor * 1000))
+             int(speed_factor * 1000),
+             int(radian_val * 1000),
+             int(cos_val * 1000))
 
         set_motor(A, motor_speed)
         set_motor(B, motor_speed)
