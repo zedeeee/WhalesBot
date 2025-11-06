@@ -1,4 +1,4 @@
-# WhalesBot 开发手册
+# WhalesBot 开发者手册 (最终版)
 
 本文档为 `WhalesBot` 机器人平台的开发提供详尽的指导、API参考和代码示例。
 
@@ -30,328 +30,204 @@
 - 文档字符串 (`"""..."""`) 会在编译时被忽略。
 
 ### 2.4 API 和硬件行为
-- **`show()` 函数**: `show(line, text)` 的实际行为是 **1.清空整个屏幕 -> 2.在指定行号显示内容**。为避免屏幕闪烁，应在单次调用中使用 `\n` 来显示多行文本。
+- **`show()` / `display_line()` 函数**: 这两个函数功能相同，实际行为是 **1.清空整个屏幕 -> 2.在指定行号显示内容**。为避免屏幕闪烁，应在单次调用中使用 `\n` 来显示多行文本。
 - **`clear_screen()` 函数**: 这是一个有效的API，可以直接调用以清空屏幕。
 - **全局变量初始化**: 全局变量必须使用编译时常量进行初始化。
 
 ## 3. API 常量参考
 
-在调用API函数时，需要使用大量的预定义ID。
+<details>
+<summary>点击展开所有常量定义</summary>
 
-### 3.1 电机 ID (`Motor_ID`)
-| 常量名 | ID | 描述 |
-| --- | --- | --- |
-| `MotorAll` | 0 | 所有电机 |
-| `A` | 1 | 电机A |
-| `B` | 2 | 电机B |
-| `C` | 3 | 电机C |
-| `D` | 4 | 电机D |
-| `F` | 5 | 电机F |
-
-### 3.2 端口 ID (`Port_ID`)
-| 常量范围 | 描述 |
+### 电机 ID (`Motor_ID`)
+| 常量名 | ID |
 | --- | --- |
-| `P1` - `P12` | 传感器/执行器端口 1-12 |
-| `S1` - `S18` | 舵机端口 1-18 |
+| `MotorAll` | 0 |
+| `A`, `B`, `C`, `D`, `F` | 1, 2, 3, 4, 5 |
 
-### 3.3 按键 ID (`Key_ID`)
-| 常量名 | ID | 描述 |
-| --- | --- | --- |
-| `key_enter` | 1 | Enter键 |
-| `key_left` | 2 | 左键 |
-| `key_right` | 3 | 右键 |
+### 端口 ID (`Port_ID`)
+- **通用端口**: `P1` - `P12`
+- **舵机端口**: `S1` - `S18`
 
-### 3.4 颜色 ID (`Color_ID`)
-| 常量名 | ID | 描述 |
-| --- | --- | --- |
-| `color_white` | 1 | 白色 |
-| `color_yellow`| 2 | 黄色 |
-| `color_purple`| 3 | 紫色 |
-| `color_cyan` | 4 | 青色 |
-| `color_red` | 5 | 红色 |
-| `color_green` | 6 | 绿色 |
-| `color_blue` | 7 | 蓝色 |
-| `color_black` | 8 | 黑色 |
+### 按键 ID (`Key_ID`)
+| 常量名 | ID |
+| --- | --- |
+| `key_enter`| 1 |
+| `key_left` | 2 |
+| `key_right`| 3 |
 
----
-*（手册正在编写中，后续将补充完整的函数API参考和代码示例...）*
+### 声音 ID (`Sound_ID`)
+- **提示音**: `sound_hi`, `sound_welcome`, `sound_thanks`, `sound_concerned`, `sound_bye`
+- **动物声**: `sound_duck`, `sound_bird`, `sound_horse`, `sound_sheep`, `sound_cat`, `sound_dog`, `sound_cattle`, `sound_dinosaur`, `sound_cock`
+- **交通声**: `sound_airplane`, `sound_helicopter`, `sound_horn`, `sound_automobile`, `sound_cannon`, `sound_tank`, `sound_brake`
+- **人声/环境**: `sound_heartbeat`, `sound_laugh`, `sound_wow`, `sound_whistling`
+- **钢琴音**: `sound_piano_do`, `sound_piano_re`, `sound_piano_mi`, `sound_piano_fa`, `sound_piano_so`, `sound_piano_la`, `sound_piano_si`, `sound_piano_DO`
+- **英文提示**: `sound_hi_en`, `sound_welcome_en`, `sound_concerned_en`, `sound_thanks_en`, `sound_bye_en`
+
+### LED 符号与表情 ID
+- **符号 (`LED_Symbol_ID`)**: `LED_symbol_question_mark`, `LED_symbol_exclamation`, `LED_symbol_dollar`, `LED_symbol_equal`, `LED_symbol_plus`, `LED_symbol_minus`, 数字 `0-9`, 字母 `A-Z`, `LED_symbol_big_heart`, `LED_symbol_little_heart`, `LED_symbol_forward`, `LED_symbol_backward`, `LED_symbol_turnleft`, `LED_symbol_turnright`, `LED_symbol_GO`, `LED_symbol_stop`
+- **表情 (`LED_Emo_ID`)**: `LED_emoji_eye`, `LED_emoji_smile`, `LED_emoji_sad`, `LED_emoji_naughty`, `LED_emoji_surprised`, `LED_emoji_flare`, `LED_emoji_tears`, `LED_emoji_avarice`, `LED_emoji_beckoning`, `LED_emoji_anger`, `LED_emoji_dizzy`, `LED_emoji_grim`
+
+### 巡线相关 ID
+- **路口类型 (`Intersection_Type`)**: `intersection_left`, `intersection_T`, `intersection_right`
+- **转向类型 (`Turn_Type`)**: `turn_left`, `turn_center`, `turn_right`
+- **线颜色 (`Line_Type`)**: `black_line`, `white_line`
+
+### 移动类型 (`Move_Type`)
+- `move_forward`, `move_backward`, `move_turnleft`, `move_turnright`
+
+### 颜色 ID (`Color_ID`)
+- `color_white`, `color_yellow`, `color_purple`, `color_cyan`, `color_red`, `color_green`, `color_blue`, `color_black`
+
+### AI 视觉与语音 ID
+- **图像 (`AI_Image_ID`)**: `AI_images_0` to `AI_images_9`, `AI_images_up`, `AI_images_down`, `AI_image_turn_left`, `AI_image_turn_right`, `AI_image_turn_around_left`, `AI_image_turn_around_right`, 水果，十二生肖等。
+- **语音 (`AI_Voices_ID`)**: `AI_voices_stop`, `AI_voices_advance`, `AI_voices_turnright`, `AI_voices_backward`, `AI_voices_startup`, `AI_voices_singsong`, `AI_voices_turnleft`, `AI_voices_start`, `AI_voice_lightoff`, `AI_voice_lighton`, `AI_voices_dance`, `AI_voice_turnaround`
+
+</details>
 
 ## 4. API 函数参考
 
-本章节详细列出了 `whalesbot.py` 中可用的所有函数。
-
 ### 4.1 运动控制 (Motor Control)
+- `set_motor(motor_id, speed)`: 设置单个电机速度。
+- `set_dual_motor(motor1_id, motor1_speed, motor2_id, motor2_speed)`: 同时设置两个电机速度。
+- `set_motor_time(motor_id, speed, time)`: 控制电机按指定速度运行固定时间。
+- `set_motor_angle(motor_id, speed, angle)`: 控制电机转动指定角度。
+- `set_motor_cycles(motor_id, speed, cycles)`: 控制电机转动指定圈数。
+- `reverse_motor(motor_id)`: 翻转电机方向。
+- `off_motor(motor_id)`: 关闭电机。
+- `move(move_type, speed)`: 按指定方式和速度整体移动。
+- `move_time(move_type, speed, time)`: 整体移动指定时间。
+- `move_cycles(move_type, speed, cycles)`: 整体移动指定圈数。
+- `stop_move()`: 停止所有移动。
+- `motor_encoder(motor_id)`: 读取电机编码器值。
+- `reset_motor_encoder(motor_id)`: 重置电机编码器。
 
-#### 4.1.1 基础电机控制
-- `set_motor(motor_id, speed)`
-  - **功能**: 设置单个电机的速度。
-  - **参数**:
-    - `motor_id` (int): 电机ID (例如 `A`, `B`, `MotorAll`)。
-    - `speed` (int): 速度值，通常为 -100 到 100。
-  - **返回**: `void`
+### 4.2 舵机 (Servo)
+- `set_servo_angle(servo_id, speed, angle)`: 设置舵机到指定角度。
+- `set_servo_rotation(servo_id, speed)`: 设置舵机以指定速度连续转动。
+- `set_smart_servo_angle(Id, power, angle)`: 设置智能舵机角度。
+- `set_smart_servo(Id, power)`: 设置智能舵机连续转动。
+- `Servo_IDscan()`: 扫描并返回一个舵机ID。
 
-- `set_dual_motor(motor1_id, motor1_speed, motor2_id, motor2_speed)`
-  - **功能**: 同时设置两个电机的速度。
-  - **参数**: 电机1的ID和速度，电机2的ID和速度。
-  - **返回**: `void`
+### 4.3 显示与LED
+- `show(line, string, ...)`: 在指定行显示格式化字符串 (会清屏)。
+- `display_line(line, string, ...)`: `show` 的别名。
+- `clear_screen()`: 清空屏幕。
+- `display_emotion(left_port_id, right_port_id, emotiom_id)`: 在双LED点阵屏上显示表情。
+- `display_symbol(port_id, symbol_id)`: 在单LED点阵屏上显示符号。
+- `display_custom(port_id, led_maritx)`: 自定义LED点阵屏显示内容。
+- `off_LED(port_id)` / `off_emotion(...)`: 关闭LED点阵屏。
+- `display_digital_tube(port_id, value)`: 在数码管上显示数字。
+- `off_digital_tube(port_id)`: 关闭数码管。
+- `set_RGB(port_id, colorR, colorG, colorB)`: 设置RGB灯颜色。
+- `set_RGB_color(port_id, color_id)`: 使用颜色ID设置RGB灯。
+- `off_RGB_color(port_id)`: 关闭RGB灯。
 
-- `stop_move()`
-  - **功能**: 停止所有电机的运动，是 `set_motor(MotorAll, 0)` 的便捷写法。
-  - **返回**: `void`
+### 4.4 声音与蜂鸣器
+- `play_sound(sound_id)`: 播放预设音效。
+- `buzzer_note(pitch, duration)`: 蜂鸣器发声。
 
-- `off_motor(motor_id)`
-  - **功能**: 断开指定电机的电源。
-  - **参数**: `motor_id` (int)。
-  - **返回**: `void`
+### 4.5 传感器 (Sensors)
+- **灰度**: `get_integrated_grayscale(port_id, channel_id)`, `get_single_grayscale(port_id)`
+- **距离**: `get_infrared_distance(port_id)`, `get_ultrasonic_distance(port_id)`, `get_tof(port_id)`
+- **障碍物检测**: `obstacle_infrared_detected(port_id)`, `obstacle_ultrasonic_detected(port_id)`
+- **环境**: `get_ambient_light(port_id)`, `get_temperature(port_id)`, `get_humidity(port_id)`, `get_sound_volume(port_id)`, `get_pressure(port_id, type)`
+- **状态**: `touch_switch_pressed(port_id)`, `button_pressed(key_id)`, `magnetic_detected(port_id)`
+- **颜色**: `color_value(port_id)`, `color_detected(port_id, color_id)`
+- **其他**: `get_flame(port_id)`, `magnetic_encoder(port_id, channel)`
 
-- `reverse_motor(motor_id)`
-  - **功能**: 翻转指定电机的默认方向。
-  - **参数**: `motor_id` (int)。
-  - **返回**: `void`
+### 4.6 AI 视觉与语音
+- `get_AI_image(port_id)`: 获取识别到的图像ID。
+- `get_AI_voice()`: 获取识别到的语音ID。
+- `get_gesture(port_id)`: 获取识别到的手势ID。
 
-#### 4.1.2 带参运动控制
-- `set_motor_time(motor_id, speed, time)`
-  - **功能**: 让单个电机以指定速度运行一段固定时间。
-  - **参数**:
-    - `motor_id` (int)
-    - `speed` (int)
-    - `time` (float): 运行时间（秒）。
-  - **返回**: `void`
+### 4.7 高级巡线
+- **初始化**: `patrol_single_initialization(...)`, `patrol_integrated_initialization(...)`
+- **执行**: `patrol_speed(speed)`, `patrol_time(speed, time)`, `patrol_road(type, speed, time)`, `patrol_turn(turn_type, left_speed, right_speed)`
+- **底层控制**: `start_motor_time(left_speed, right_speed, time)`, `start_motor_angle(left_speed, right_speed, angle)`, `start_motor_sensor(...)`
 
-- `set_motor_angle(motor_id, speed, angle)`
-  - **功能**: 让单个电机转动指定的角度。
-  - **参数**:
-    - `motor_id` (int)
-    - `speed` (int)
-    - `angle` (int): 转动角度。
-  - **返回**: `void`
+### 4.8 专用模块
+- **机械臂**: `robotic_arm_init(...)`, `robotic_arm_set_pos(...)`
+- **麦克纳姆轮**: `patrol_init_mecanum_wheel_integrated(...)`, `mecanum_wheel_ctrl(power, angle)`, `mecanum_wheel_turn(direction, power)`
 
-- `move(move_type, speed)`
-  - **功能**: 控制机器人整体移动。
-  - **参数**:
-    - `move_type` (int): 移动类型 (`move_forward`, `move_backward`, `move_turnleft`, `move_turnright`)。
-    - `speed` (int): 速度。
-  - **返回**: `void`
+### 4.9 逻辑, I/O & 存储
+- `get_digital_input(port_id)`, `set_digital_output(port_id, state)`
+- `get_analog_input(port_id)`
+- `read_EEPROM(address)`, `write_EEPROM(address, value)`
 
-#### 4.1.3 编码器
-- `motor_encoder(motor_id)`
-  - **功能**: 读取指定电机的编码器值。
-  - **参数**: `motor_id` (int)。
-  - **返回**: `int` - 当前编码器读数。
+### 4.10 计时与延时
+- `timer()`: 获取计时器时间 (秒)。
+- `reset_timer()`: 重置计时器。
+- `wait(sec)`: 等待指定秒数。
 
-- `reset_motor_encoder(motor_id)`
-  - **功能**: 将指定电机的编码器值清零。
-  - **参数**: `motor_id` (int)。
-  - **返回**: `void`
-
-### 4.2 屏幕与LED (Display & LED)
-
-- `show(line, string, ...)`
-  - **功能**: 在屏幕指定行显示格式化字符串。**此函数会先清空整个屏幕**。
-  - **参数**:
-    - `line` (int): 显示的起始行号。
-    - `string` (string): 要显示的格式化字符串 (类似C的`printf`)。
-    - `...`: 可变参数，用于填充字符串中的格式符。
-  - **返回**: `void`
-
-- `clear_screen()`
-  - **功能**: 清空屏幕上的所有内容。
-  - **返回**: `void`
-
-- `display_symbol(port_id, symbol_id)`
-  - **功能**: 在指定的LED点阵屏上显示预设符号。
-  - **参数**:
-    - `port_id` (int): LED屏连接的端口 (`P1`-`P12`)。
-    - `symbol_id` (int): `LED_symbol_*` 系列常量。
-  - **返回**: `void`
-
-- `off_LED(port_id)`
-  - **功能**: 关闭指定端口的LED点阵屏。
-  - **参数**: `port_id` (int)。
-  - **返回**: `void`
-
----
-*（手册正在编写中，后续将补充传感器、声音、逻辑控制等API...）*
-
-### 4.3 传感器 (Sensors)
-
-#### 4.3.1 巡线与灰度传感器
-- `get_integrated_grayscale(port_id, channel_id)`
-  - **功能**: 读取集成灰度传感器的指定通道的值。
-  - **参数**: `port_id` (int), `channel_id` (int)。
-  - **返回**: `int` - 灰度值。
-
-- `integrated_grayscale_detected(port_id, channel_id, line_type)`
-  - **功能**: 判断集成灰度传感器的指定通道是否检测到特定类型的线。
-  - **参数**: `port_id` (int), `channel_id` (int), `line_type` (int) (`black_line` 或 `white_line`)。
-  - **返回**: `int` - 1 表示检测到，0 表示未检测到。
-
-- `get_single_grayscale(port_id)`
-  - **功能**: 读取单个灰度传感器的值。
-  - **参数**: `port_id` (int)。
-  - **返回**: `int` - 灰度值。
-
-#### 4.3.2 距离与障碍物传感器
-- `get_infrared_distance(port_id)`
-  - **功能**: 读取红外传感器的距离值。
-  - **参数**: `port_id` (int)。
-  - **返回**: `int` - 距离值。
-
-- `obstacle_infrared_detected(port_id)`
-  - **功能**: 判断红外传感器是否检测到障碍物。
-  - **参数**: `port_id` (int)。
-  - **返回**: `int` - 1 表示检测到，0 表示未检测到。
-
-- `get_ultrasonic_distance(port_id)`
-  - **功能**: 读取超声波传感器的距离值。
-  - **参数**: `port_id` (int)。
-  - **返回**: `int` - 距离值（通常是厘米）。
-
-#### 4.3.3 其他传感器
-- `touch_switch_pressed(port_id)`
-  - **功能**: 判断触摸开关是否被按下。
-  - **参数**: `port_id` (int)。
-  - **返回**: `int` - 1 表示被按下，0 表示未按下。
-
-- `button_pressed(key_id)`
-  - **功能**: 判断主控板上的按键是否被按下。
-  - **参数**: `key_id` (int) (`key_enter`, `key_left`, `key_right`)。
-  - **返回**: `int` - 1 表示被按下，0 表示未按下。
-
-- `color_detected(port_id, color_id)`
-  - **功能**: 判断颜色传感器是否检测到指定颜色。
-  - **参数**: `port_id` (int), `color_id` (int) (`color_*` 系列常量)。
-  - **返回**: `int` - 1 表示检测到，0 表示未检测到。
-
-### 4.4 声音与计时器 (Sound & Timer)
-
-- `play_sound(sound_id)`
-  - **功能**: 播放预设的声音。
-  - **参数**: `sound_id` (int) (`sound_*` 系列常量)。
-  - **返回**: `void`
-
-- `buzzer_note(pitch, duration)`
-  - **功能**: 控制蜂鸣器发出指定音调和时长的声音。
-  - **参数**: `pitch` (int) (音高), `duration` (int) (持续时间)。
-  - **返回**: `void`
-
-- `timer()`
-  - **功能**: 获取自上次重置以来经过的时间。
-  - **返回**: `float` - 经过的秒数。
-
-- `reset_timer()`
-  - **功能**: 重置内部计时器。
-  - **返回**: `void`
-
-- `wait(sec)`
-  - **功能**: 程序暂停指定的秒数。
-  - **参数**: `sec` (float)。
-  - **返回**: `void`
-
+### 4.11 数学运算
+- `random_number(min, max)`: 随机数。
+- `math_abs(n)`, `math_round(n)`, `math_floor(n)`, `math_ceiling(n)`, `math_sqrt(n)`, `math_modulus(a, b)`
+- 三角函数: `math_sin(n)`, `math_cos(n)`, `math_tan(n)`, `math_asin(n)`, `math_acos(n)`, `math_atan(n)`
+- 对数与指数: `math_ln(n)`, `math_log(n)`, `math_exp(n)`, `math_pow10(n)`
 
 ## 5. 代码示例
 
-本章节提供一些从 `tests/test_motion.py` 中提取的代码片段，以展示API的实际用法。
-
 ### 5.1 示例：实时显示所有电机编码器
-
-此示例展示了如何在一个循环中持续读取四个电机的编码器值，并使用 `show()` 函数和 `\n` 换行符将它们显示在屏幕上，直到用户按下Enter键退出。
-
 ```python
 def run_encoder_display_test():
-    """
-    实时显示所有四个电机编码器的值，直到用户按下Enter键退出。
-    """
     show(1, " Encoder Watcher")
     show(3, " Press ENTER to exit.")
 
-    # 等待按键释放，防止进入测试的按键立即触发退出
     while(button_pressed(key_enter)):
         wait(0.05)
 
-    # 循环显示，直到Enter键被按下
     while not button_pressed(key_enter):
-        # 使用 \n 在一个 show 调用中显示多行
         show(5, "A:%d B:%d\\nC:%d D:%d",
-             int(motor_encoder(A)),
-             int(motor_encoder(B)),
-             int(motor_encoder(C)),
-             int(motor_encoder(D)))
+             int(motor_encoder(A)), int(motor_encoder(B)),
+             int(motor_encoder(C)), int(motor_encoder(D)))
         wait(0.05)
-
-    # 清理屏幕
     clear_screen()
 ```
 
 ### 5.2 示例：梯形加减速运动控制
-
-这个更复杂的示例演示了如何实现一个精确的梯形加减速运动，让机器人前进指定的距离。
-
-它综合运用了电机初始化、编码器读取、速度计算和屏幕实时更新等多种API。
-
 ```python
 def run_acceleration_test():
-    """
-    在硬件上运行梯形加减速曲线测试，验证电机驱动。
-    """
-    # --- 1. 定义测试参数 ---
     TICKS_PER_CM = 46.7
     target_distance_cm = 150.0
     max_speed = 100.0
     min_speed = 20.0
-
     target_encoder_ticks = (target_distance_cm * TICKS_PER_CM)
 
-    # --- 2. 计算加速和减速的距离阈值 ---
     acceleration_distance = target_encoder_ticks * 0.3
     deceleration_start = target_encoder_ticks * 0.85
 
     show(2, "Target: %d cm\\nTicks: %d", int(target_distance_cm), int(target_encoder_ticks))
     wait(3)
 
-    # --- 3. 初始化电机 ---
     reset_motor_encoder(A)
     reset_motor_encoder(B)
-    reverse_motor(B)  # 确保两个电机方向相同
+    reverse_motor(B)
     wait(0.1)
 
-    # --- 4. 核心驱动循环 ---
-    while (target_encoder_ticks > _fabs(int(motor_encoder(A)))):
-        current_pos = _fabs(int(motor_encoder(A)))
+    while (target_encoder_ticks > math_abs(int(motor_encoder(A)))):
+        current_pos = math_abs(int(motor_encoder(A)))
         motor_speed = 0.0
 
-        # 根据当前位置判断处于哪个阶段（加速、匀速、减速）
         if current_pos < acceleration_distance:
-            # 加速阶段：速度线性增加
             motor_speed = min_speed + ((max_speed - min_speed) * (current_pos / acceleration_distance))
         elif current_pos < deceleration_start:
-            # 匀速阶段：保持最大速度
             motor_speed = max_speed
         else:
-            # 减速阶段：速度线性减小
             decel_path = target_encoder_ticks - deceleration_start
             if decel_path > 0:
                 motor_speed = max_speed - ((max_speed - min_speed) * ((current_pos - deceleration_start) / decel_path))
 
-        # 保证最低速度
         if motor_speed < min_speed:
             motor_speed = min_speed
 
-        # 更新仪表盘显示
-        _update_dashboard(current_pos, motor_speed, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), False)
+        show(3, "Pos:%d Spd:%d\\nA:%d B:%d", int(current_pos), int(motor_speed), int(motor_encoder(A)), int(motor_encoder(B)))
 
-        # 驱动电机
         set_motor(A, motor_speed)
         set_motor(B, motor_speed)
-
         wait(0.01)
 
-    # --- 5. 测试结束，清理 ---
     stop_move()
-    reverse_motor(B) # 恢复电机方向
-
-    # 显示最终状态
-    final_pos = _fabs(int(motor_encoder(A)))
-    _update_dashboard(final_pos, 0, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), True)
+    reverse_motor(B)
     wait(3)
 ```
