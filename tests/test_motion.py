@@ -11,6 +11,16 @@ def _fabs(n):
         return -n
     return n
 
+def _update_dashboard(pos, spd, encA, encB, encC, encD, is_done):
+      """
+      统一更新仪表盘显示。
+      is_done: 如果为 True，则显示 "Test Done!" 信息。
+      """
+      if is_done:
+          show(3, "Pos: %d\\nSpd: %d\\nA:%d B:%d\\nC:%d D:%d\\n\\n   Test Done!   ", int(pos), int(spd), int(encA), int(encB), int(encC), int(encD))
+      else:
+          show(3, "Pos: %d\\nSpd: %d\\nA:%d B:%d\\nC:%d D:%d", int(pos), int(spd), int(encA), int(encB), int(encC), int(encD))
+
 def run_acceleration_test():
     """
     在硬件上运行梯形加减速曲线测试，验证电机驱动。
@@ -63,8 +73,8 @@ def run_acceleration_test():
         if motor_speed < min_speed:
             motor_speed = min_speed
 
-        # 在屏幕上显示结果 (使用单次show和\n以适配硬件)
-        show(3, "Pos: %d\nSpd: %d\nA:%d B:%d\nC:%d D:%d", int(current_pos), int(motor_speed), int(motor_encoder(A)), int(motor_encoder(B)), int(motor_encoder(C)), int(motor_encoder(D)))
+        # 使用仪表盘函数更新显示
+        _update_dashboard(current_pos, motor_speed, motor_encoder(A), motor_encoder(B), motor_encoder(C), motor_encoder(D), False)
 
         # *** 驱动电机 ***
         set_motor(A, motor_speed)
@@ -85,8 +95,8 @@ def run_acceleration_test():
     # 计算最终位置，与循环内的逻辑保持一致
     final_pos = _fabs(int(final_encoder_A))
 
-    # 显示最终状态，格式与循环内保持一致，并添加完成提示
-    show(3, "Pos: %d\\nSpd: %d\\nA:%d B:%d\\nC:%d D:%d\\n\\n   Test Done!   ", int(final_pos), 0, int(final_encoder_A), int(final_encoder_B), int(final_encoder_C), int(final_encoder_D))
+    # 使用仪表盘函数显示最终状态
+    _update_dashboard(final_pos, 0, final_encoder_A, final_encoder_B, final_encoder_C, final_encoder_D, True)
     wait(3)
 
 def run_encoder_display_test():
