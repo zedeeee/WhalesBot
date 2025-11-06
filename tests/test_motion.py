@@ -59,12 +59,8 @@ def run_acceleration_test():
         if motor_speed < min_speed:
             motor_speed = min_speed
 
-        # 在屏幕上显示结果
-        show(3, "Pos: %d", int(current_pos))
-        show(4, "Spd: %d", int(motor_speed))
-        # 显示所有编码器值用于调试
-        show(5, "A:%d B:%d", int(motor_encoder(A)), int(motor_encoder(B)))
-        show(6, "C:%d D:%d", int(motor_encoder(C)), int(motor_encoder(D)))
+        # 在屏幕上显示结果 (使用单次show和\n以适配硬件)
+        show(3, "Pos: %d\nSpd: %d\nA:%d B:%d\nC:%d D:%d", int(current_pos), int(motor_speed), int(motor_encoder(A)), int(motor_encoder(B)), int(motor_encoder(C)), int(motor_encoder(D)))
 
         # *** 驱动电机 ***
         set_motor(A, motor_speed)
