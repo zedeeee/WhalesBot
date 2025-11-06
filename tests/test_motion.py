@@ -16,9 +16,9 @@ def run_acceleration_test():
     在硬件上运行梯形加减速曲线测试，验证电机驱动。
     """
     # --- 测试参数 (可在此处修改) ---
-    TICKS_PER_CM = 4.45      # 从 src/config.py 获取的转换因子
+    TICKS_PER_CM = 46.7      # 从 src/config.py 获取的转换因子
     target_distance_cm = 150.0  # <<< 在这里修改目标距离 (厘米)
-    max_speed = 80.0            # 最大速度
+    max_speed = 100.0            # 最大速度
     min_speed = 20.0            # 最小启动/停止速度
     # =========================================================================
 
@@ -27,8 +27,12 @@ def run_acceleration_test():
 
     # --- 梯形加减速参数 ---
     # 直接使用硬编码的比例，以避免之前遇到的编译器类型推断问题
-    acceleration_distance = target_encoder_ticks * 0.4  # 加速段占前 40%
-    deceleration_start = target_encoder_ticks * 0.6   # 从 60% 的位置开始减速
+    acceleration_distance = target_encoder_ticks * 0.3  # 加速段占前 40%
+    deceleration_start = target_encoder_ticks * 0.85   # 从 60% 的位置开始减速
+
+    # --- 测试开始前，显示参数并延时 ---
+    show(2, "Target: %d cm\\nTicks: %d\\nMaxSpd: %d MinSpd: %d", int(target_distance_cm), int(target_encoder_ticks), int(max_speed), int(min_speed))
+    wait(3)
 
     # --- 电机初始化 ---
     reset_motor_encoder(A)
@@ -70,17 +74,19 @@ def run_acceleration_test():
         wait(0.01)
 
     # --- 测试结束，清理 ---
+    # 记录最终的编码器值
+    final_encoder_A = motor_encoder(A)
+    final_encoder_B = motor_encoder(B)
+    final_encoder_C = motor_encoder(C)
+    final_encoder_D = motor_encoder(D)
     stop_move()
     reverse_motor(B) # 恢复电机方向
 
-    # 在清理屏幕前增加延时，方便观察最终的编码器值
-    wait(2)
+    # 计算最终位置，与循环内的逻辑保持一致
+    final_pos = _fabs(int(final_encoder_A))
 
-    # 显示最终状态并等待
-    show(3, "Pos: %d", int(target_encoder_ticks))
-    show(4, "Spd: %d", int(min_speed))
-    show(5, "") # 清理调试信息
-    show(6, "   Test Done!   ")
+    # 显示最终状态，格式与循环内保持一致，并添加完成提示
+    show(3, "Pos: %d\\nSpd: %d\\nA:%d B:%d\\nC:%d D:%d\\n\\n   Test Done!   ", int(final_pos), 0, int(final_encoder_A), int(final_encoder_B), int(final_encoder_C), int(final_encoder_D))
     wait(3)
 
 def run_encoder_display_test():
