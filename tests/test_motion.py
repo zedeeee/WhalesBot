@@ -101,8 +101,8 @@ def run_encoder_display_test():
 
     # 循环显示，直到Enter键被按下
     while not button_pressed(key_enter):
-        show(5, "A:%d B:%d", int(motor_encoder(A)), int(motor_encoder(B)))
-        show(6, "C:%d D:%d", int(motor_encoder(C)), int(motor_encoder(D)))
+        # 使用 \n 尝试在一个 show 调用中显示多行
+        show(5, "A:%d B:%d\nC:%d D:%d", int(motor_encoder(A)), int(motor_encoder(B)), int(motor_encoder(C)), int(motor_encoder(D)))
         wait(0.05)
 
     # 清理屏幕
