@@ -11,16 +11,25 @@ def _fabs(n):
         return -n
     return n
 
-def _my_cos(x):
+def _smoothstep(p):
     """
-    使用泰勒级数展开实现的余弦函数，以绕过有问题的系统`_my_cos`。
-    cos(x) approx 1 - x^2/2! + x^4/4!
-    为了确保在资源受限的 STM32 环境中能正确编译和运行，
-    我们只使用前三项，这对于S曲线的平滑度来说精度足够。
+    实现 Smoothstep S-Curve 插值。
+    该函数仅使用基本的乘法和加法，非常适合在微控制器上稳定运行。
+    公式: f(p) = p*p * (3 - 2*p)
     """
-    x2 = x * x
-    x4 = x2 * x2
-    return 1.0 - (x2 / 2.0) + (x4 / 24.0)
+    # 确保 p 在 [0, 1] 区间内
+    if p < 0.0:
+        p = 0.0
+    if p > 1.0:
+        p = 1.0
+
+    # 为了确保在目标编译器上浮点数计算的稳定性，
+    # 我们将表达式拆分为多个步骤。
+    p2 = p * p
+    p_factor = 3.0 - (2.0 * p)
+    return p2 * p_factor
+
+
 
 def _update_dashboard(pos, spd, encA, encB, encC, encD, is_done):
       """
@@ -38,7 +47,7 @@ def run_acceleration_test():
     """
     # --- 测试参数 (可在此处修改) ---
     TICKS_PER_CM = 46.7      # 从 src/config.py 获取的转换因子
-    target_distance_cm = 150.0  # <<< 在这里修改目标距离 (厘米)
+    target_distance_cm = 200.0  # <<< 在这里修改目标距离 (厘米)
     max_speed = 100.0            # 最大速度
     min_speed = 20.0            # 最小启动/停止速度
     # =========================================================================
@@ -48,8 +57,8 @@ def run_acceleration_test():
 
     # --- 梯形加减速参数 ---
     # 直接使用硬编码的比例，以避免之前遇到的编译器类型推断问题
-    acceleration_distance = target_encoder_ticks * 0.3  # 加速段占前 40%
-    deceleration_start = target_encoder_ticks * 0.85   # 从 60% 的位置开始减速
+    acceleration_distance = target_encoder_ticks * 0.4  # 加速段占前 40%
+    deceleration_start = target_encoder_ticks * 0.6   # 从 60% 的位置开始减速
 
     # --- 测试开始前，显示参数并延时 ---
     show(2, "Target: %d cm\\nTicks: %d\\nMaxSpd: %d MinSpd: %d", int(target_distance_cm), int(target_encoder_ticks), int(max_speed), int(min_speed))
@@ -57,8 +66,8 @@ def run_acceleration_test():
 
     # --- 电机初始化 ---
     reset_motor_encoder(A)
-    reset_motor_encoder(B)
     reverse_motor(B)
+    reset_motor_encoder(B)
     wait(0.1) # 等待硬件响应
 
     # --- 硬件驱动循环 (模仿 src/motion_control.py 的写法) ---
@@ -145,27 +154,25 @@ def run_scurve_test():
     """
     # --- S-Curve 测试参数 ---
     TICKS_PER_CM = 46.7
-    PI = 3.14159
     target_distance_cm = 150.0
-    max_speed = 60.0
+    max_speed = 100.0
     min_speed = 15.0
     # =========================================================================
 
     target_encoder_ticks = (target_distance_cm * TICKS_PER_CM)
 
     # --- S型曲线参数 ---
-    # S型曲线通常将加减速段各分为“缓入”和“缓出”两部分
-    # 为简化，我们仍使用一个加速段和一个减速段，但速度曲线是S型的
-    acceleration_distance = target_encoder_ticks * 0.4  # 加速段占前 40%
-    deceleration_start = target_encoder_ticks * 0.6   # 从 60% 的位置开始减速
+    # 使用 Smoothstep 算法，将加速段和减速段的速度曲线平滑为S型。
+    acceleration_distance = target_encoder_ticks * 0.1  # 加速段占前 40%
+    deceleration_start = target_encoder_ticks * 0.7   # 从 60% 的位置开始减速
 
     show(2, "S-Curve Test\\nTarget: %d cm\\nTicks: %d", int(target_distance_cm), int(target_encoder_ticks))
     wait(3)
 
     # --- 电机初始化 ---
     reset_motor_encoder(A)
-    reset_motor_encoder(B)
     reverse_motor(B)
+    reset_motor_encoder(B)
     wait(0.1)
 
     # --- 硬件驱动循环 ---
@@ -174,34 +181,24 @@ def run_scurve_test():
         motor_speed = 0.0
         progress = 0.0
         speed_factor = 0.0
-        radian_val = 0.0
-        cos_val = 0.0
 
-        # 加速阶段 (S型曲线缓入)
+        # 加速阶段 (Smoothstep S-Curve)
         if current_pos < acceleration_distance:
-            # 核心S-Curve计算
-            # 必须将复杂的浮点数表达式拆分为多个简单步骤，以确保
-            # Python-to-C转译器(pytoc.py)能正确处理类型推断，
-            # 避免中间计算结果被意外截断为整数导致S曲线失效。
             progress = (current_pos * 1.0) / acceleration_distance
-            radian_val = progress * PI
-            cos_val = _my_cos(radian_val)
-            speed_factor = (1.0 - cos_val) / 2.0
+            speed_factor = _smoothstep(progress)
             motor_speed = min_speed + (max_speed - min_speed) * speed_factor
 
         # 匀速阶段
         elif current_pos < deceleration_start:
             motor_speed = max_speed
 
-        # 减速阶段 (S型曲线缓出)
+        # 减速阶段 (Smoothstep S-Curve)
         else:
             decel_path = target_encoder_ticks - deceleration_start
             if decel_path > 0:
-                # 核心S-Curve计算 - 同样进行拆分以保证编译正确性
                 progress = ((current_pos - deceleration_start) * 1.0) / decel_path
-                radian_val = progress * PI
-                cos_val = _my_cos(radian_val)
-                speed_factor = (1.0 + cos_val) / 2.0
+                # 在减速阶段，我们反转插值因子
+                speed_factor = 1.0 - _smoothstep(progress)
                 motor_speed = min_speed + (max_speed - min_speed) * speed_factor
 
         # 确保速度不低于最低值
